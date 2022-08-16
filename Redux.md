@@ -53,3 +53,108 @@ ReactDOM.render(
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
 ```
+
+## 6. Create utils directory under redux directory and create reducer.utils.js file with the following code within:
+
+_/redux/utils/reducer.utils.js_
+```
+export const createAction = (type, payload) => ({ type, payload });
+```
+
+* This reusable util creates actions for the reducer
+
+## 7. Create directory for whatever reducers your application needs (ex. item) and create the following files within the directory:
+
+* This setup integrates redux-thunk for async functions
+
+1. item.actions.js
+
+```
+import { ITEM_ACTION_TYPES } from "./item.types";
+import { createAction } from "../utils/reducer.utils";
+import axios from "axios";
+
+export const fetchItemsStart = () => createAction(ITEM_ACTION_TYPES.FETCH_ITEM_START);
+
+export const fetchItemsSuccess = (items) => createAction(ITEM_ACTION_TYPES.FETCH_ITEM_SUCCESS, items);
+
+export const fetchItemsFailed = (error) => createAction(ITEM_ACTION_TYPES.FETCH_ITEM_FAILED, error);
+
+// thunk function
+// pass token in as parameter for token based authenticated api calls
+export const fetchItemsAsync = (token) => async (dispatch) => {
+    dispatch(fetchItemsStart());
+    try {
+        const { data } = await axios.get('/ITEM_API_URL', {
+            headers: {
+                'Authorization': 'Bearer ' + token
+            }
+        });
+        dispatch(fetchRolesSuccess(data));
+    } catch (error) {
+        dispatch(fetchRolesFailed(error));
+    }
+}
+```
+
+2. item.reducer.js
+
+```
+import { ITEM_ACTION_TYPES } from "./item.types";
+
+const INITIAL_STATE = {
+    items: [],
+    isLoading: false,
+    error: null,
+}
+
+export const itemReducer = (state = INITIAL_STATE, action = {}) => {
+    const { type, payload } = action;
+
+    switch(type) {
+        case ITEM_ACTION_TYPES.FETCH_ITEMS_START:
+            return { ...state, isLoading: true }
+
+        case ITEM_ACTION_TYPES.FETCH_ITEMS_SUCCESS:
+            return { ...state, roles: payload, isLoading: false };
+
+        case ITEM_ACTION_TYPES.FETCH_ITEMS_FAILED:
+            return { ...state, error: payload, isLoading: false };
+
+        default:
+            return state;
+    }
+}
+```
+
+3. item.selectors.js
+
+```
+export const selectItems = (state) => state.item.items;
+
+export const selectIsLoadingItems = (state) => state.item.isLoading;
+
+export const selectFetchErrorItems = (state) => state.item.error;
+```
+
+4. item.types.js
+
+```
+export const ITEM_ACTION_TYPES = {
+    FETCH_ITEMS_START: 'FETCH_ITEMS_START',
+    FETCH_ITEMS_SUCCESS: 'FETCH_ITEMS_SUCCESS',
+    FETCH_ITEMS_FAILED: 'FETCH_ITEMS_FAILED',
+}
+```
+
+## 8. Create root-reducer.js under redux directory with the following:
+
+_/redux/root-reducer.js_
+```
+import { combineReducers } from "redux";
+import { itemReducer } from "./item/item.reducer";
+
+export const rootReducer = combineReducers({
+    item: itemReducer,
+})
+```
