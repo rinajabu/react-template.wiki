@@ -24,3 +24,32 @@ const composedEnhancers = compose(applyMiddleware(...middleWares));
 
 export const store = createStore(rootReducer, undefined, composedEnhancers);
 ```
+
+## 5. Inside index.js, wrap App with Provider from redux. See below:
+
+_/src/index.js_
+```
+import React from 'react';
+import ReactDOM from 'react-dom';
+import './sass/index.scss';
+import App from './App';
+import reportWebVitals from './reportWebVitals';
+
+import { Provider } from 'react-redux';
+import { store } from './redux/store'
+
+const rootElement = document.getElementById("root");
+ReactDOM.render(
+  <React.StrictMode>
+    <Provider store={store}>
+      <App />
+    </Provider>
+  </React.StrictMode>,
+  rootElement
+);
+
+// If you want to start measuring performance in your app, pass a function
+// to log results (for example: reportWebVitals(console.log))
+// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
+reportWebVitals();
+```
