@@ -158,3 +158,46 @@ export const rootReducer = combineReducers({
     item: itemReducer,
 })
 ```
+
+## 9. Set up in redux complete at this point. To use the state in redux store, go to component that needs access to the state and set it up like the following:
+
+_Items.js_
+```
+import axios from 'axios'
+import React, { useContext, useEffect } from 'react'
+import UserContext from '../context/user/UserContextProvider'
+import { useSelector, useDispatch } from 'react-redux'
+import { fetchItemsAsync } from '../redux/item/item.actions'
+import { selectItems, selectIsLoadingItems, selectFetchErrorItems } from '../redux/item/item.selectors'
+
+const Items = () => {
+
+    const dispatch = useDispatch();
+    const items = useSelector(selectItems);
+    const isLoading = useSelector(selectIsLoadingItems);
+    const fetchError = useSelector(selectFetchErrorItems);
+
+    const { token } = useContext(UserContext)
+
+    useEffect(() => {
+        dispatch(fetchItemsAsync(token));
+    }, [token])
+
+    return (
+        <div>
+            <h1>Items</h1>
+            { isLoading && <p>Loading items...</p> }
+            { fetchError && <p style={{ color: 'red' }}>There was an error fetching items data: "{fetchError.toString()}"</p> }
+            { !isLoading && !fetchError &&
+                items.length ?
+                    items.map(item => (
+                        <p>{item.name}</p>
+                    ))
+                    : <p>No items to display.</p>
+            }
+        </div>
+    )
+}
+
+export default Items;
+```
