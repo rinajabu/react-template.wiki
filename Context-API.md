@@ -1,0 +1,1 @@
+Instructions on how to setup context in a react application.
