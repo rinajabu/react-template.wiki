@@ -56,7 +56,6 @@ export default TestContext;
 ```
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { BrowserRouter } from 'react-router-dom';
 import './index.scss';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
@@ -64,11 +63,9 @@ import { TestContextProvider } from './contexts/TestContextProvider';
 
 ReactDOM.render(
   <React.StrictMode>
-    <BrowserRouter>
-      <TestContextProvider>
-        <App />
-      </TestContextProvider>
-    </BrowserRouter>
+    <TestContextProvider>
+      <App />
+    </TestContextProvider>
   </React.StrictMode>,
   document.getElementById('root')
 );
